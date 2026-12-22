@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # The `Protect main` ruleset (PaketMutfak/infra, terraform/github/repository.tf) requires
+  # a check named exactly `ci`. Keep this job's name, keep it on every pull request (no path
+  # filters), and keep everything a PR must pass inside it.
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+      - run: go build -v ./...
+      - run: golangci-lint run
+      - run: go test -v -cover -timeout=120s ./...
+      - name: Docs and examples are up to date
+        run: |
+          make generate
+          git diff --compact-summary --exit-code || {
+            echo "::error::make generate changed files. Run 'mise exec -- make generate' and commit the result."
+            exit 1
+          }

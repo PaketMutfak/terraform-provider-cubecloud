@@ -1,0 +1,37 @@
+name: Cube API changes
+
+# Watches Cube's Platform API for changes the provider may need to follow, and opens one
+# issue per change:
+#   - each new entry of the API changelog RSS feed (Cube announces breaking changes there);
+#   - the published OpenAPI spec differing from api/cube-platform-api.yaml.
+# Not a pull request check: the ruleset's required `ci` check is in ci.yml.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: cube-api-changes
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/scripts/cube_api_changes.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Changelog entries dated before this are covered by the spec snapshot committed
+          # with the scaffold, so they open no issue.
+          CHANGELOG_SINCE: "2026-12-22"

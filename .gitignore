@@ -1,0 +1,24 @@
+*.dll
+*.exe
+.DS_Store
+example.tf
+terraform.tfplan
+terraform.tfstate
+bin/
+dist/
+modules-dev/
+/pkg/
+*.backup
+./*.tfstate
+.terraform/
+*.log
+*.bak
+*~
+.*.swp
+.idea
+*.test
+
+
+# Local provider binary from `go build`.
+/terraform-provider-cubecloud
+__pycache__/
