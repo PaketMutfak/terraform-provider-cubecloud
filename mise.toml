@@ -1,0 +1,14 @@
+# Toolchain for this repo, pinned so local machines and CI resolve the same versions.
+#
+#   mise install    install everything below
+#
+# Nothing installs system-wide: tools live under ~/.local/share/mise/installs.
+
+[tools]
+go = "1.27.2"
+golangci-lint = "2.14.0"
+# Only for `make generate`, which runs `terraform fmt` on the examples.
+terraform = "1.16.6"
+
+[settings]
+lockfile = true
